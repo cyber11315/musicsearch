@@ -1,21 +1,21 @@
-日期與進度 (v4)
+日期與進度 (v5)
 
 日期：2026-12-06
 
-階段目標：使用 Render 平台部署 PostgreSQL 資料庫與 FastAPI 後端服務，並設定 Qdrant Cloud 向量資料庫服務。
+階段目標：使用 MLflow Tracking 與 MLflow Signature 建立音樂分類模型，並透過 Docker 容器化部署模型推論服務。
 
-執行內容：將原本本機端的 SQLite 單機架構升級為雲端分散式架構。在 Render 建立 PostgreSQL 資料庫實例，將原有資料表結構轉換為 PostgreSQL 相容語法（schema_pg.sql），並於 Qdrant Cloud 建立向量叢集儲存歌曲音訊特徵向量，透過資料遷移腳本（migrate_to_cloud.py）同步寫入雙資料庫；同時更新 FastAPI 後端程式碼與 requirements.txt，完成雲端 Web Service 部署與環境變數設定。
+執行內容：運用 Scikit-learn 的隨機森林演算法（RandomForestClassifier）搭配音訊特徵（danceability、energy、valence、tempo）訓練曲風分類模型。整合 MLflow Tracking 自動記錄超參數與模型評估指標（Accuracy、F1-score），並透過 infer_signature 鎖定輸入與輸出資料結構；最後撰寫 Dockerfile 將模型產物打包為獨立映像檔，於本機啟動容器提供 `/invocations` 預測 API。
 
 遭遇問題與挑戰
 
-問題一：部署 FastAPI 至 Render 時，建置階段（Build）因找不到 requirements.txt 檔案而中斷並報錯（Exited with status 1）。
+問題一：Windows 本機環境尚未啟用虛擬機器平台（Virtual Machine Platform）與 WSL 2 元件，導致 Docker Desktop 安裝失敗且終端機無法辨識 docker 指令。
 
-問題二：本機端 SQLite 與雲端 PostgreSQL 語法存在差異，且同時串接雲端關聯式資料庫與向量資料庫時，需確保資料庫連線字串與 API 金鑰不會在版本控制過程中外洩。
+問題二：在 PowerShell 測試容器的 `/invocations` 預測端點時，多行雜湊表語法因換行解析問題導致 JSON 請求格式錯誤。
 
 解決方案與研究紀錄
 
-針對問題一：排查 GitHub 儲存庫結構後，確認程式碼與套件清單皆位於 project 子資料夾內，於 Render 服務設定中將 Root Directory 調整為 project，使建置指令能正確讀取相依套件並順利啟動服務。
+針對問題一：以系統管理員身分執行 `wsl --install` 啟用 Linux 子系統與虛擬化平台，重新開機並完成 Docker Desktop 安裝與引擎啟動後，順利建置映像檔並運行容器。
 
-針對問題二：調整主鍵自動遞增語法為 SERIAL PRIMARY KEY 以適配 PostgreSQL；金鑰管理方面，本機端使用 .env 搭配 .gitignore 隔離敏感資訊，雲端則於 Render 後台獨立配置 DATABASE_URL（採用內網連線 Internal Database URL）、QDRANT_URL 與 QDRANT_API_KEY。
+針對問題二：改用單行標準 JSON 字串搭配 `Invoke-RestMethod` 發送 POST 請求，成功通過 MLflow Signature 格式驗證並取得 `{afrobeat, ambient}` 曲風預測結果。
 
-補充紀錄：在部署前同步進行了 Git 歷史紀錄整理，透過建立新的根節點並結合 cherry-pick 指令，保留核心開發歷程並移除早期測試產生的冗餘 commit，使儲存庫版本紀錄維持整潔。
+補充紀錄：為避免大型模型二進位檔與實驗紀錄佔用版本控制空間，於 `.gitignore` 新增排除 `mlruns/` 與 `saved_model/` 目錄。

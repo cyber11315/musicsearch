@@ -2,7 +2,7 @@ import streamlit as st
 import requests
 import pandas as pd
 
-API_BASE_URL = "http://localhost:8000"
+API_BASE_URL = "https://musicsearch-pstw.onrender.com"
 
 st.set_page_config(page_title="音樂推薦系統", layout="wide")
 st.title("🎵 音樂搜尋與推薦系統")

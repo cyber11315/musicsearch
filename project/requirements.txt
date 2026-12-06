@@ -5,3 +5,7 @@ qdrant-client
 pandas
 numpy
 python-dotenv
+mlflow
+scikit-learn
+pandas
+numpy
