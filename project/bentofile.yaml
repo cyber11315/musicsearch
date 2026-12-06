@@ -1,0 +1,15 @@
+service: "service:MusicGenreService"
+labels:
+  owner: music-rec-project
+  stage: production
+include:
+  - "service.py"
+models:
+  - "music_genre_classifier:latest"
+python:
+  packages:
+    - mlflow
+    - scikit-learn
+    - pandas
+    - numpy
+    - pydantic
